@@ -1,10 +1,14 @@
+"""Shared helpers: synthetic footage, fake detections, and script runners."""
+from __future__ import annotations
+
 import csv
-import importlib.util
 import json
 import shutil
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -14,29 +18,12 @@ FPS = 30
 W, H = 1920, 1080
 
 
-def load_script(name):
-    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-@pytest.fixture(scope="session")
-def vertical():
-    return load_script("vertical")
-
-
-@pytest.fixture(scope="session")
-def detect():
-    return load_script("detect")
-
-
-def need_ffmpeg():
+def need_ffmpeg() -> None:
     if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
         pytest.skip("ffmpeg/ffprobe not on PATH")
 
 
-def make_video(path, seconds, audio):
+def make_video(path: Path, seconds: int, audio: bool) -> Path:
     """Synthetic 1920x1080 landscape clip (optionally with a tone)."""
     need_ffmpeg()
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=size={W}x{H}:rate={FPS}:duration={seconds}"]
@@ -47,7 +34,7 @@ def make_video(path, seconds, audio):
     return path
 
 
-def write_dets(path, n_frames, absent=(), step=3):
+def write_dets(path: Path, n_frames: int, absent: Sequence[tuple[int, int]] = (), step: int = 3) -> Path:
     """Fake detections: one person walking left to right, missing during the `absent` frame ranges."""
     with open(path, "w", newline="") as f:
         wr = csv.writer(f)
@@ -61,12 +48,13 @@ def write_dets(path, n_frames, absent=(), step=3):
     return path
 
 
-def probe(path):
+def probe(path: Path) -> dict[str, dict[str, Any]]:
+    """ffprobe streams of a file, keyed by codec type ("video", "audio")."""
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,duration",
                           "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout
     return {s["codec_type"]: s for s in json.loads(out)["streams"]}
 
 
-def run_vertical(*args):
+def run_vertical(*args: str | Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, str(SCRIPTS / "vertical.py"), *map(str, args)],
                           capture_output=True, text=True, check=True)

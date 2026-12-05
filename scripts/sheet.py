@@ -6,10 +6,13 @@ Usage: sheet.py VIDEO OUT.jpg [-n 20] [-w 108] [--start S] [--duration S]
 Look at the result with an image viewer (agents: read the image). Some ffmpeg builds lack
 drawtext, so no timestamps are burned in: frame i is at START + i * DURATION / N.
 """
-import argparse, subprocess
+from __future__ import annotations
+
+import argparse
+import subprocess
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video")
     ap.add_argument("out")

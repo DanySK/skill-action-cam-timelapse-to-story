@@ -61,9 +61,12 @@ uv run scripts/vertical.py clip.mp4 clip.csv final/clip_story_v1.mp4            
 uv sync
 uv run pytest                 # all tests, including real model inference (downloads yolox_s, ~35 MB)
 uv run pytest -m "not model"  # skip the model download
+uv run ruff check             # lint: style, imports, likely bugs, security, missing annotations
+uv run basedpyright           # strict type checking
+uv run vulture                # dead code
 ```
 
-The tests render synthetic `ffmpeg` test footage with simulated detections, so no real video is needed. CI runs them on Linux, macOS and Windows. Dependencies are kept up to date by Renovate.
+All tool settings live in `pyproject.toml`. The tests render synthetic `ffmpeg` test footage with simulated detections, so no real video is needed. CI runs them on Linux, macOS and Windows. Dependencies are kept up to date by Renovate.
 
 ## License
 

@@ -15,7 +15,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "basedpyright>=1.40.2",
     "pytest",
+    "ruff>=0.17.6",
+    "scipy-stubs>=1.15.3.0",
+    "vulture>=2.16",
 ]
 
 [tool.uv]
@@ -23,6 +27,46 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts", "tests"]
 markers = [
     "model: downloads the YOLOX ONNX model and runs real inference (deselect with -m 'not model')",
 ]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = [".cache"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import sorting
+    "B",        # bugbear: likely bugs
+    "UP",       # pyupgrade
+    "ANN",      # type annotations on every function
+    "SIM",      # simplifications
+    "C4",       # comprehensions
+    "PT",       # pytest style
+    "RUF",      # ruff-specific
+    "S",        # bandit security checks
+]
+ignore = [
+    "S603", "S607",  # subprocess with argument lists calling ffmpeg/ffprobe from PATH is the point
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # pytest uses assert
+
+[tool.basedpyright]
+include = ["scripts", "tests"]
+extraPaths = ["scripts", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.10"
+# numpy/scipy stubs contain partially-unknown overloads; flagging every call to them is noise
+reportUnknownMemberType = false
+# onnxruntime ships neither type hints nor stubs
+reportMissingTypeStubs = false
+
+[tool.vulture]
+paths = ["scripts", "tests"]
+min_confidence = 60
