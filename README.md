@@ -13,12 +13,19 @@ Given a fixed-camera timelapse of someone working, the agent:
 
 The workflow and the lessons behind each default are in [`SKILL.md`](SKILL.md).
 
-## Install as a skill
+## Install
 
-Copy or clone this folder into your agent's skills directory, for example for Claude Code:
+As a Claude Code plugin, via the [DanySK marketplace](https://github.com/DanySK/claude-marketplace):
+
+```
+/plugin marketplace add DanySK/claude-marketplace
+/plugin install action-cam-timelapse-to-story@danysk
+```
+
+As a plain skill (Claude Code or any agent supporting [Agent Skills](https://agentskills.io)), copy or clone this folder into the agent's skills directory, for example:
 
 ```bash
-git clone <this repo> ~/.claude/skills/action-cam-timelapse-to-story
+git clone https://github.com/DanySK/skill-action-cam-timelapse-to-story.git ~/.claude/skills/action-cam-timelapse-to-story
 ```
 
 Then ask something like *"make these timelapses vertical for Instagram stories, keeping the frame on me"*.
@@ -38,7 +45,7 @@ A GPU is not needed: detection runs on the CPU.
 |---|---|
 | `scripts/detect.py VIDEO OUT.csv --step 3 --model yolox_m.onnx` | Person boxes per frame (the slow step; run once per clip). |
 | `scripts/vertical.py VIDEO DETS.csv OUT.mp4 [options]` | Crop path, timeline editing (trim, cut, absences, target length), rendering and audio re-timing. `--track-only` gives an instant dry run. See `--help`. |
-| `scripts/sheet.sh VIDEO OUT.jpg [N]` | Contact sheet of N frames, used by the agent to check its own renders. |
+| `scripts/sheet.py VIDEO OUT.jpg [-n N]` | Contact sheet of N frames, used by the agent to check its own renders. |
 
 Example:
 

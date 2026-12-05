@@ -8,7 +8,7 @@ description: Turn landscape action-cam timelapses (DJI, GoPro, Insta360, any fix
 Pipeline: **probe → plan with the user → detect people → render drafts → review → fix → render finals from the originals.**
 Everything is scripted with ffmpeg and a small ONNX person detector; no editing GUI.
 
-The user judges by watching the videos; you judge by looking at contact sheets (`scripts/sheet.sh`, then Read the image). Check a contact sheet after *every* render: framing problems (window on a reflection, bouncing at the frame edge, empty frames) are only visible there.
+The user judges by watching the videos; you judge by looking at contact sheets (`scripts/sheet.py`, then Read the image). Check a contact sheet after *every* render: framing problems (window on a reflection, bouncing at the frame edge, empty frames) are only visible there.
 
 ## 0. Setup
 
@@ -25,7 +25,7 @@ The user judges by watching the videos; you judge by looking at contact sheets (
 ```bash
 ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames:stream_side_data=rotation:format=duration -of compact clip.MP4
 ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 clip.MP4   # empty = no audio
-scripts/sheet.sh clip.MP4 sheet.jpg 6 480     # then Read sheet.jpg
+python3 scripts/sheet.py clip.MP4 sheet.jpg -n 6 -w 480     # then Read sheet.jpg
 ```
 - **Rotation / variable frame rate**: if there is rotation side data, or `r_frame_rate` ≠ `avg_frame_rate`, first normalise to a constant-frame-rate, upright intermediate (`ffmpeg -i in -r <fps> -c:v libx264 -crf 16 -c:a copy norm.mp4`) and work from that, because OpenCV and ffmpeg may disagree on frame timing or orientation.
 - Note per clip: who is in shot, mirrors (reflections get detected as people), handheld/camera-moving parts, and several camera setups (several activities: candidates for splitting).
@@ -65,7 +65,7 @@ How `vertical.py` behaves (full list: `--help`):
 
 ## 5. Review and fix
 
-Make a contact sheet of every render (`scripts/sheet.sh out.mp4 sheet.jpg 20`), look at it, and report per clip: length, speed-up, size, and what you saw, including weak spots. Common fixes:
+Make a contact sheet of every render (`python3 scripts/sheet.py out.mp4 sheet.jpg`), look at it, and report per clip: length, speed-up, size, and what you saw, including weak spots. Common fixes:
 
 | Symptom | Fix |
 |---|---|

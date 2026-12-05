@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 *.onnx
 .cache/
+.idea/
+.vscode/
+.DS_Store

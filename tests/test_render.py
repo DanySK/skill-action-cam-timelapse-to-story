@@ -81,7 +81,7 @@ def test_absences_are_sped_through(clip_audio, tmp_path):
 def test_sheet_script(clip_silent, tmp_path):
     video, _ = clip_silent
     out = tmp_path / "sheet.jpg"
-    subprocess.run(["bash", str(SCRIPTS / "sheet.sh"), str(video), str(out), "4"], check=True)
+    subprocess.run([sys.executable, str(SCRIPTS / "sheet.py"), str(video), str(out), "-n", "4"], check=True)
     assert out.stat().st_size > 0
 
 
