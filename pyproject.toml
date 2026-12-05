@@ -1,0 +1,28 @@
+[project]
+name = "action-cam-timelapse-to-story"
+version = "0.1.0"
+description = "Agent skill: reframe action-cam timelapses into vertical Instagram stories that follow the subject"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "onnxruntime",
+    "opencv-python-headless",
+    "scipy",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "model: downloads the YOLOX ONNX model and runs real inference (deselect with -m 'not model')",
+]
