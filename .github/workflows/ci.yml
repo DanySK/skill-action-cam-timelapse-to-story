@@ -39,7 +39,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install ffmpeg
-        uses: DanySK/setup-ffmpeg@fe2be20012f47ff7a7d14c2d7df7543be92eaa79 # 1.0.0
+        uses: DanySK/setup-ffmpeg@0d005c890bcb9fc694ea51a3230217999ee45d8b # 2.0.0
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
